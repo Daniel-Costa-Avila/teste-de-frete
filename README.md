@@ -139,6 +139,31 @@ cp .env.example .env
 docker compose -f docker-compose.server.yml up -d --build
 ```
 
+## Reativação automática no Windows
+
+Para manter o servidor e o túnel online após uma queda do processo ou um
+reinício inesperado do Windows, execute uma vez no PowerShell:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\instalar_inicializacao_automatica.ps1
+Start-ScheduledTask -TaskName 'TesteDeFrete-Servidor'
+```
+
+O watchdog verifica `/health` a cada 10 segundos, exige três falhas
+consecutivas antes de reiniciar o processo e evita instâncias duplicadas. O
+último estado fica em `scripts/watchdog-state.json` e os eventos em
+`scripts/servidor.log`. Para conferir a tarefa:
+
+```powershell
+Get-ScheduledTask -TaskName 'TesteDeFrete-Servidor' | Get-ScheduledTaskInfo
+Get-Content .\scripts\watchdog-state.json
+```
+
+Esse mecanismo depende de o Windows estar ligado e da conta configurada ter
+permissão para executar o projeto. Em servidor Linux/Docker, use a política de
+restart do `docker compose` ou do systemd equivalente.
+
 Segurança (fortemente recomendado):
 
 - Defina `BASIC_AUTH_USER` e `BASIC_AUTH_PASS` no `.env`

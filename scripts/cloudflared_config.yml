@@ -1,0 +1,6 @@
+tunnel: 141d521f-eb5b-4536-9066-c3cc37c6cbfb
+
+ingress:
+  - hostname: buscafrete.promarketing.ind.br
+    service: http://localhost:8080
+  - service: http_status:404
