@@ -88,9 +88,14 @@ function Get-ExistingServer {
 
 function Start-ServerProcess {
     $existing = Get-ExistingServer
-    if ($existing) {
+    if ($existing -and (Test-ServerHealthy)) {
         Write-Log "Servidor ja estava em execucao (PID $($existing.Id)); reutilizando."
         return $existing
+    }
+    if ($existing) {
+        Write-Log "Servidor existente (PID $($existing.Id)) nao atende $HealthUrl; encerrando para aplicar a configuracao atual."
+        Stop-Process -Id $existing.Id -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Seconds 2
     }
     Write-Log "Iniciando servidor..."
     return Start-Process -FilePath $Python -ArgumentList "`"$Script`"" `
