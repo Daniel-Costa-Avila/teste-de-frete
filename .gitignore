@@ -31,3 +31,8 @@ y/
 
 # Watchdog logs
 scripts/*.log
+scripts/watchdog-state.json
+
+# Checkouts locais independentes
+/.publish-brasilapi/
+/Api Brasil/
